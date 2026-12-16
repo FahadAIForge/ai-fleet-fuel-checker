@@ -1,0 +1,27 @@
+{
+ "week_ending": "2026-12-14",
+ "transactions": [
+  {
+   "vehicle": "Van-2",
+   "tank_capacity_l": 70,
+   "baseline_l_per_100km": 10.0,
+   "date": "2026-12-09",
+   "prev_odometer_km": 20000,
+   "odometer_km": 20400,
+   "litres": 60,
+   "price_per_litre": 1.6,
+   "receipt_id": "R-205"
+  },
+  {
+   "vehicle": "Van-7",
+   "tank_capacity_l": 70,
+   "baseline_l_per_100km": 10.0,
+   "date": "2026-12-09",
+   "prev_odometer_km": 60000,
+   "odometer_km": 60400,
+   "litres": 50,
+   "price_per_litre": 1.6,
+   "receipt_id": "R-701"
+  }
+ ]
+}

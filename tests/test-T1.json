@@ -1,0 +1,71 @@
+{
+ "week_ending": "2026-12-14",
+ "transactions": [
+  {
+   "vehicle": "Van-1",
+   "tank_capacity_l": 70,
+   "baseline_l_per_100km": 10.0,
+   "date": "2026-12-08",
+   "prev_odometer_km": 10000,
+   "odometer_km": 10500,
+   "litres": 50,
+   "price_per_litre": 1.6,
+   "receipt_id": "R-101"
+  },
+  {
+   "vehicle": "Van-2",
+   "tank_capacity_l": 70,
+   "baseline_l_per_100km": 10.0,
+   "date": "2026-12-09",
+   "prev_odometer_km": 20000,
+   "odometer_km": 20400,
+   "litres": 60,
+   "price_per_litre": 1.6,
+   "receipt_id": "R-205"
+  },
+  {
+   "vehicle": "Truck-3",
+   "tank_capacity_l": 80,
+   "baseline_l_per_100km": 10.0,
+   "date": "2026-12-10",
+   "prev_odometer_km": 50000,
+   "odometer_km": 50950,
+   "litres": 95,
+   "price_per_litre": 1.6,
+   "receipt_id": "R-310"
+  },
+  {
+   "vehicle": "Van-4",
+   "tank_capacity_l": 70,
+   "baseline_l_per_100km": 10.0,
+   "date": "2026-12-11",
+   "prev_odometer_km": 30000,
+   "odometer_km": 30450,
+   "litres": 45,
+   "price_per_litre": 1.6,
+   "receipt_id": "R-441"
+  },
+  {
+   "vehicle": "Van-4",
+   "tank_capacity_l": 70,
+   "baseline_l_per_100km": 10.0,
+   "date": "2026-12-11",
+   "prev_odometer_km": 30450,
+   "odometer_km": 30900,
+   "litres": 45,
+   "price_per_litre": 1.6,
+   "receipt_id": "R-441"
+  },
+  {
+   "vehicle": "Van-5",
+   "tank_capacity_l": 70,
+   "baseline_l_per_100km": 10.0,
+   "date": "2026-12-12",
+   "prev_odometer_km": 15000,
+   "odometer_km": null,
+   "litres": 40,
+   "price_per_litre": 1.6,
+   "receipt_id": "R-512"
+  }
+ ]
+}
