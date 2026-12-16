@@ -1,0 +1,27 @@
+The truck took 95 litres. Its tank holds 80.
+
+Nobody at a small fleet checks fuel-card transactions one by one — there are too many, and each one looks ordinary. But a FreightWaves and Motive survey of fleet operators found nearly 55% say they struggle to detect fuel-card fraud, and 49% estimate that 1%–5% of their fuel spend is fraudulent. Those are survey estimates, not promises — but they point at the same gap: nobody is checking.
+
+So I built the AI Fleet Fuel Checker in n8n.
+
+Every week it takes the fuel-card transactions — vehicle, tank capacity, baseline consumption, odometer, litres, receipt ID — and deterministic code, never AI arithmetic, checks each one:
+
+• Consumption more than 25% above the vehicle's baseline → CONSUMPTION SPIKE, with the excess litres
+• More litres than the tank holds → IMPOSSIBLE FILL, with the litres over capacity
+• The same receipt ID twice → DUPLICATE, second one flagged
+• Missing or backwards odometer → UNKNOWN, excluded from the totals and put on a staff review list — never guessed
+
+In today's live test batch — 5 vehicles, 6 transactions — it found:
+• One van exactly on baseline: 500 km, 50 litres, 10.0 L/100km — OK
+• One van at 15.0 L/100km against a 10.0 baseline — 20 litres above expected
+• One truck billed 95 litres into an 80-litre tank — 15 litres over capacity
+• One receipt, R-441, billed twice at 45 litres — the duplicate flagged at $72
+• One van with no odometer recorded — refused to judge, sent to review
+
+Total at stake this week: 80 litres, $128 at the demo price.
+
+The AI's only job is writing the manager brief for each flagged transaction, in neutral language. A flag means "check the receipt" — fill levels, shared vehicles, container fills and odometer keying errors are common innocent causes. It never accuses a driver, never changes a number, no card is blocked and no money moves without staff review.
+
+Live tests: 5/5 passed on the real webhook, including the exact +25% boundary it correctly left alone, a backwards odometer it refused to judge, and the duplicate receipt.
+
+If your vans and trucks run on fuel cards and nobody checks the transactions, DM me "FUEL" and I'll show you how this runs on your own week of receipts.

@@ -1,0 +1,585 @@
+{
+ "id": "FleetFuelCheck15",
+ "active": true,
+ "connections": {
+  "Weekly Schedule (Mon 09:00)": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Batch",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Fuel Check Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Batch",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Validate Batch": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Normalise Transactions",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Normalise Transactions": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Check Fuel Transactions",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Check Fuel Transactions": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Status",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Flagged Transactions": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "AI Manager Brief",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "AI Manager Brief": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Parse Manager Brief",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Parse Manager Brief": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge Results": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Rank & Total At Stake",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Rank & Total At Stake": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Build Fuel Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Build Fuel Report": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond — Fuel Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Respond — Fuel Report": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Log Run Summary",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Status": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Flagged Transactions",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 1,
+      "node": "Flagged Transactions",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 2,
+      "node": "Flagged Transactions",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 1,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 2,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 2,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Groq Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "index": 0,
+      "node": "AI Manager Brief",
+      "type": "ai_languageModel"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "AI Fleet Fuel Checker",
+ "nodes": [
+  {
+   "id": "e0ee19e8-7836-465b-8c7c-6f213ed1d63b",
+   "name": "README Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## AI Fleet Fuel Checker (demo - 5 vehicles, 6 transactions)\nThe truck took 95 litres. Its tank holds 80. Weekly (Schedule Trigger Mon 09:00) or on a manual batch (Webhook POST /fuel-check: {week_ending, transactions:[{vehicle, tank_capacity_l, baseline_l_per_100km, date, prev_odometer_km, odometer_km, litres, price_per_litre, receipt_id}]}), deterministic Code checks every fuel-card transaction: consumption = litres / odometer distance x 100; >25% above baseline = CONSUMPTION_SPIKE (excess litres); litres > tank = IMPOSSIBLE_FILL (litres over capacity); same receipt ID twice = DUPLICATE (second one, full litres); missing/backwards odometer = UNKNOWN (excluded from totals, staff review list, never guessed); otherwise OK. AI (Groq) writes the manager brief ONLY for flagged transactions, in neutral language - a flag means check the receipt, never an accusation - and never changes a number. Ranked report + litres/value at stake. No card blocked, no driver messaged, no money moved. Schedule runs use the demo batch until a real fuel-card export is connected.",
+    "height": 400,
+    "width": 680
+   }
+  },
+  {
+   "id": "8bfb3acd-112d-4ffd-9963-e669ffec17bb",
+   "name": "Weekly Schedule (Mon 09:00)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    460
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "0 9 * * 1"
+      }
+     ]
+    }
+   },
+   "notes": "Weekly fleet fuel check, Monday 09:00. Runs the demo batch until a real fuel-card transaction export is connected."
+  },
+  {
+   "id": "717326bb-2031-4ceb-88d9-70f4cb37809f",
+   "name": "Fuel Check Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    680
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "options": {},
+    "path": "fuel-check",
+    "responseMode": "responseNode"
+   },
+   "notes": "POST a transactions batch here (JSON): {week_ending: '2026-12-14', transactions: [{vehicle: 'Truck-3', tank_capacity_l: 80, baseline_l_per_100km: 10.0, date: '2026-12-10', prev_odometer_km: 50000, odometer_km: 50950, litres: 95, price_per_litre: 1.60, receipt_id: 'R-310'}, ...]}. odometer_km null = not recorded (UNKNOWN, never guessed, excluded from totals).",
+   "webhookId": "c7a1f3e2-5b4d-4a9c-8e6f-2d9b0a1c3e57"
+  },
+  {
+   "id": "ffeaf04d-998b-4c16-96df-5db86f2400ec",
+   "name": "Validate Batch",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    280,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const body = $json.body || $json;\n// Schedule Trigger runs carry no batch: fall back to the demo batch so the\n// weekly run is runnable as-is. In live use this is where the real\n// fuel-card transaction export would be loaded instead.\nconst DEMO_TRANSACTIONS = [\n  {vehicle: 'Van-1', tank_capacity_l: 70, baseline_l_per_100km: 10.0, date: '2026-12-08', prev_odometer_km: 10000, odometer_km: 10500, litres: 50, price_per_litre: 1.60, receipt_id: 'R-101'},\n  {vehicle: 'Van-2', tank_capacity_l: 70, baseline_l_per_100km: 10.0, date: '2026-12-09', prev_odometer_km: 20000, odometer_km: 20400, litres: 60, price_per_litre: 1.60, receipt_id: 'R-205'},\n  {vehicle: 'Truck-3', tank_capacity_l: 80, baseline_l_per_100km: 10.0, date: '2026-12-10', prev_odometer_km: 50000, odometer_km: 50950, litres: 95, price_per_litre: 1.60, receipt_id: 'R-310'},\n  {vehicle: 'Van-4', tank_capacity_l: 70, baseline_l_per_100km: 10.0, date: '2026-12-11', prev_odometer_km: 30000, odometer_km: 30450, litres: 45, price_per_litre: 1.60, receipt_id: 'R-441'},\n  {vehicle: 'Van-4', tank_capacity_l: 70, baseline_l_per_100km: 10.0, date: '2026-12-11', prev_odometer_km: 30450, odometer_km: 30900, litres: 45, price_per_litre: 1.60, receipt_id: 'R-441'},\n  {vehicle: 'Van-5', tank_capacity_l: 70, baseline_l_per_100km: 10.0, date: '2026-12-12', prev_odometer_km: 15000, odometer_km: null, litres: 40, price_per_litre: 1.60, receipt_id: 'R-512'}\n];\nconst week_ending = (body.week_ending || '2026-12-14').toString().trim();\nconst source = Array.isArray(body.transactions) ? 'webhook' : 'schedule-demo';\nconst transactions = Array.isArray(body.transactions) ? body.transactions : DEMO_TRANSACTIONS;\nif (!transactions.length) throw new Error('Invalid batch: transactions must be a non-empty array');\ntransactions.forEach(function(t, i) {\n  if (!t || !t.vehicle) throw new Error('Invalid batch: transaction #' + (i + 1) + ' needs a vehicle');\n});\nreturn [{json: {week_ending, source, transactions}}];\n"
+   }
+  },
+  {
+   "id": "1b0c6b0a-b4de-4043-bde2-f85eff9608eb",
+   "name": "Normalise Transactions",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }\nconst transactions = d.transactions.map(function(t, i) {\n  return {\n    txn_id: 'T' + (i + 1),\n    vehicle: t.vehicle.toString().trim(),\n    tank_capacity_l: num(t.tank_capacity_l),\n    baseline_l_per_100km: num(t.baseline_l_per_100km),\n    date: t.date ? t.date.toString().trim() : null,\n    prev_odometer_km: num(t.prev_odometer_km),\n    odometer_km: num(t.odometer_km),\n    litres: num(t.litres),\n    price_per_litre: num(t.price_per_litre) === null ? 1.60 : num(t.price_per_litre),\n    receipt_id: t.receipt_id ? t.receipt_id.toString().trim() : null\n  };\n});\nreturn [{json: Object.assign({}, d, {transactions})}];\n"
+   }
+  },
+  {
+   "id": "2729a5e1-56c7-4ee7-8864-60631ead9ce8",
+   "name": "Check Fuel Transactions",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    760,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction r2(n) { return Math.round(n * 100) / 100; }\nfunction r1(n) { return Math.round(n * 10) / 10; }\n// Deterministic fuel checks - AI never touches these numbers.\n// Precedence: DUPLICATE (same receipt ID seen earlier in the batch,\n// second occurrence flagged, full litres at stake) > IMPOSSIBLE_FILL\n// (litres > tank capacity, litres over capacity at stake) > UNKNOWN\n// (missing/backwards odometer or missing litres/tank/baseline/receipt -\n// refused to judge, excluded from totals, staff review list) >\n// CONSUMPTION_SPIKE (consumption >25% above baseline, excess litres vs\n// expected at stake) > OK. One item per transaction.\nconst seenReceipts = {};\nreturn d.transactions.map(function(t) {\n  const distance = (t.odometer_km !== null && t.prev_odometer_km !== null)\n    ? t.odometer_km - t.prev_odometer_km : null;\n  const consumption = (distance !== null && distance > 0 && t.litres !== null)\n    ? r1(t.litres / distance * 100) : null;\n  const base = Object.assign({}, t, {\n    distance_km: distance, consumption_l_per_100km: consumption,\n    litres_at_stake: 0, value_at_stake: 0, note: null, manager_brief: null\n  });\n  const isDuplicate = t.receipt_id !== null && seenReceipts[t.receipt_id] === true;\n  if (t.receipt_id !== null) seenReceipts[t.receipt_id] = true;\n  if (isDuplicate && t.litres !== null) {\n    return {json: Object.assign({}, base, {\n      status: 'DUPLICATE', litres_at_stake: r2(t.litres),\n      value_at_stake: r2(t.litres * t.price_per_litre),\n      note: 'Receipt ' + t.receipt_id + ' already appeared earlier in this batch - flagged for review, not assumed to be wrongdoing.'\n    })};\n  }\n  if (t.litres !== null && t.tank_capacity_l !== null && t.litres > t.tank_capacity_l) {\n    const over = r2(t.litres - t.tank_capacity_l);\n    return {json: Object.assign({}, base, {\n      status: 'IMPOSSIBLE_FILL', litres_at_stake: over,\n      value_at_stake: r2(over * t.price_per_litre),\n      note: t.litres + ' L billed into a ' + t.tank_capacity_l + ' L tank - ' + over + ' L over capacity. Check for a second vehicle, a container fill, or a keying error.'\n    })};\n  }\n  const missing = [];\n  if (t.receipt_id === null) missing.push('receipt_id');\n  if (t.litres === null) missing.push('litres');\n  if (t.tank_capacity_l === null) missing.push('tank_capacity_l');\n  if (t.baseline_l_per_100km === null) missing.push('baseline_l_per_100km');\n  if (t.odometer_km === null || t.prev_odometer_km === null) missing.push('odometer');\n  else if (distance <= 0) missing.push('odometer went backwards or did not move');\n  if (missing.length) {\n    return {json: Object.assign({}, base, {\n      status: 'UNKNOWN',\n      note: 'Missing/unusable ' + missing.join(', ') + ' - refused to judge, excluded from totals. Staff review the receipt and odometer entry.'\n    })};\n  }\n  const expectedLitres = t.baseline_l_per_100km * distance / 100;\n  if (t.litres / distance * 100 > t.baseline_l_per_100km * 1.25) {\n    const excess = r2(t.litres - expectedLitres);\n    return {json: Object.assign({}, base, {\n      status: 'CONSUMPTION_SPIKE', litres_at_stake: excess,\n      value_at_stake: r2(excess * t.price_per_litre),\n      note: consumption.toFixed(1) + ' L/100km vs baseline ' + t.baseline_l_per_100km.toFixed(1) + ' - ' + excess + ' L above the expected ' + r2(expectedLitres) + ' L for ' + distance + ' km. Check fill level, load, route and odometer entry.'\n    })};\n  }\n  return {json: Object.assign({}, base, {status: 'OK'})};\n});\n"
+   }
+  },
+  {
+   "id": "28bc6975-a29b-4dd6-bbe0-e666c24ae50b",
+   "name": "Route by Status",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1000,
+    560
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "b4e3c84c-b3b1-4e92-b80f-cccf1434352a",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "CONSUMPTION_SPIKE",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "CONSUMPTION_SPIKE"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "ea31e162-ce64-45bf-8a29-8fd33a27d193",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "IMPOSSIBLE_FILL",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "IMPOSSIBLE_FILL"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e5c42ed2-4ee2-4049-ae6c-f5b9bc6c7001",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "DUPLICATE",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "DUPLICATE"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "9c42601f-fcff-4b98-b59b-bec94387cb04",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "OK",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "OK"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "8abc4d13-0dfc-4146-9a86-a2d2284b5b41",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "UNKNOWN",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "UNKNOWN"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "UNKNOWN"
+    }
+   }
+  },
+  {
+   "id": "bcee8053-5697-4b15-bfbd-846d79d6194b",
+   "name": "Flagged Transactions",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1240,
+    300
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 3,
+    "options": {}
+   }
+  },
+  {
+   "id": "ac0e02e9-46cb-4b4b-879a-7abcf5237f06",
+   "name": "AI Manager Brief",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    1480,
+    300
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ '<context>You write a short manager brief about one flagged fleet fuel-card transaction. The status and every number were decided by deterministic code - you did NOT decide them and must never change or restate them differently. A flag means check the receipt, never an accusation: fill levels, shared vehicles, container fills and odometer keying errors are common innocent causes.</context>' + '<task>Return ONLY one JSON object, no markdown, no fences, no commentary, with flat keys: txn_id, manager_brief.</task>' + '<input>Transaction: ' + $json.txn_id + ' | Vehicle: ' + $json.vehicle + ' | Receipt: ' + $json.receipt_id + ' | Date: ' + $json.date + ' | Status: ' + $json.status + ' | Distance: ' + $json.distance_km + ' km | Litres: ' + $json.litres + ' | Tank capacity: ' + $json.tank_capacity_l + ' L | Consumption: ' + $json.consumption_l_per_100km + ' L/100km | Baseline: ' + $json.baseline_l_per_100km + ' L/100km | Litres at stake: ' + $json.litres_at_stake + ' | Value at stake: $' + $json.value_at_stake + '</input>' + '<rules>txn_id must be exactly the transaction id given. manager_brief: under 60 words, neutral and factual, written for the fleet manager. Say what was flagged, the litres and value at stake, one or two innocent explanations worth checking first, and the next check to run. Never accuse or imply a driver stole fuel. Never use the words theft, fraud, stealing or dishonest about a person. Never invent a number, a date, or a policy.</rules>' }}",
+    "options": {
+     "systemMessage": "You write one short, neutral manager brief per flagged fuel transaction. A flag means check the receipt, never an accusation. Return ONLY the JSON object - no markdown, no fences, no extra commentary."
+    }
+   }
+  },
+  {
+   "id": "61f149ad-9912-4cae-967f-9e935987db71",
+   "name": "Parse Manager Brief",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1720,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// AI Agent output {output: '<json>'} per flagged transaction - recover\n// the manager brief and re-attach it to the checked transaction (matched\n// by txn_id, because a DUPLICATE shares its receipt_id with the original).\n// Every number and the status always come from Check Fuel Transactions,\n// never the AI.\nconst checked = $('Check Fuel Transactions').all().map(function(i) { return i.json; });\nfunction textOf(raw) {\n  if (typeof raw === 'string') return raw.trim();\n  if (raw && typeof raw === 'object') return (raw.output || raw.text || raw.message || '').toString().trim();\n  return '';\n}\nlet raw = textOf($json.output);\nraw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();\nlet parsed = null;\ntry { parsed = JSON.parse(raw); } catch (e) {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) { parsed = null; } }\n}\nconst id = parsed && parsed.txn_id ? parsed.txn_id.toString().trim() : null;\nconst base = checked.find(function(t) { return t.txn_id === id; });\nif (!base) throw new Error('Manager brief parse failed: AI output did not name a checked transaction: ' + raw.slice(0, 200));\nconst brief = parsed.manager_brief ? parsed.manager_brief.toString().trim() : '';\nconst fallback = base.vehicle + ' (' + base.receipt_id + '): ' + base.status + ' - ' + base.litres_at_stake + ' L / $' + base.value_at_stake.toFixed(2) + ' at stake. ' + (base.note || 'Flagged for a routine review of the receipt and odometer entry.');\nreturn {json: Object.assign({}, base, {manager_brief: brief || fallback})};\n",
+    "mode": "runOnceForEachItem"
+   }
+  },
+  {
+   "id": "6089f328-a647-44e6-b874-9baff7f01191",
+   "name": "Merge Results",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1960,
+    560
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 3,
+    "options": {}
+   }
+  },
+  {
+   "id": "5ffefe37-e6df-4581-949a-8ed673d71e04",
+   "name": "Rank & Total At Stake",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2200,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const meta = $('Validate Batch').first().json;\nfunction r2(n) { return Math.round(n * 100) / 100; }\n// Merge Results appends flagged (with AI manager briefs), OK and UNKNOWN\n// branches. Dedupe by txn_id, rank by litres at stake descending,\n// UNKNOWN last and unranked, excluded from totals.\nconst seen = {};\nconst transactions = [];\n$input.all().forEach(function(i) {\n  const t = i.json;\n  if (t && t.txn_id && !seen[t.txn_id]) { seen[t.txn_id] = true; transactions.push(t); }\n});\nif (!transactions.length) throw new Error('Rank failed: no transactions reached the report');\ntransactions.sort(function(a, b) {\n  if (a.status === 'UNKNOWN' && b.status === 'UNKNOWN') return a.txn_id.localeCompare(b.txn_id);\n  if (a.status === 'UNKNOWN') return 1;\n  if (b.status === 'UNKNOWN') return -1;\n  return (b.litres_at_stake || 0) - (a.litres_at_stake || 0);\n});\nlet rank = 0;\ntransactions.forEach(function(t) { t.rank = t.status === 'UNKNOWN' ? null : ++rank; });\nconst litres = r2(transactions.reduce(function(s, t) { return s + (t.litres_at_stake || 0); }, 0));\nconst value = r2(transactions.reduce(function(s, t) { return s + (t.value_at_stake || 0); }, 0));\nreturn [{json: {\n  week_ending: meta.week_ending,\n  source: meta.source,\n  transactions: transactions,\n  ranking: transactions.map(function(t) { return t.txn_id; }),\n  counts: {\n    ok: transactions.filter(function(t) { return t.status === 'OK'; }).length,\n    consumption_spike: transactions.filter(function(t) { return t.status === 'CONSUMPTION_SPIKE'; }).length,\n    impossible_fill: transactions.filter(function(t) { return t.status === 'IMPOSSIBLE_FILL'; }).length,\n    duplicate: transactions.filter(function(t) { return t.status === 'DUPLICATE'; }).length,\n    unknown: transactions.filter(function(t) { return t.status === 'UNKNOWN'; }).length\n  },\n  total_litres_at_stake: litres,\n  total_value_at_stake: value,\n  review_list: transactions.filter(function(t) { return t.status === 'UNKNOWN'; })\n    .map(function(t) { return t.txn_id + ' ' + t.vehicle + ' (' + (t.receipt_id || 'no receipt') + ')'; })\n}}];\n"
+   }
+  },
+  {
+   "id": "7c86e271-34dc-453d-874a-87b7269a9ed6",
+   "name": "Build Fuel Report",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2440,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction fmt(v, suffix) { return v === null || v === undefined ? '-' : v + (suffix || ''); }\nconst rows = d.transactions.map(function(t) {\n  const brief = t.manager_brief ? '<br><em>' + t.manager_brief + '</em>' : (t.note ? '<br><em>' + t.note + '</em>' : '');\n  return '<tr><td>' + (t.rank === null ? '-' : t.rank) + '</td><td>' + t.vehicle + ' (' + fmt(t.receipt_id) + ')</td><td>' + fmt(t.distance_km, ' km') + '</td><td>' + fmt(t.litres, ' L') + '</td><td>' + (t.consumption_l_per_100km === null ? '-' : t.consumption_l_per_100km.toFixed(1)) + '</td><td>' + (t.baseline_l_per_100km === null ? '-' : t.baseline_l_per_100km.toFixed(1)) + '</td><td>' + t.status + '</td><td>' + t.litres_at_stake + ' L / $' + t.value_at_stake.toFixed(2) + brief + '</td></tr>';\n}).join('');\nconst html = '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Fleet Fuel Check - week ending ' + d.week_ending + '</title></head><body>'\n  + '<h1>Fleet Fuel Check</h1>'\n  + '<p>Week ending ' + d.week_ending + ' | OK: ' + d.counts.ok + ' | CONSUMPTION_SPIKE: ' + d.counts.consumption_spike + ' | IMPOSSIBLE_FILL: ' + d.counts.impossible_fill + ' | DUPLICATE: ' + d.counts.duplicate + ' | UNKNOWN: ' + d.counts.unknown + '</p>'\n  + '<p><strong>At stake this week: ' + d.total_litres_at_stake + ' L / $' + d.total_value_at_stake.toFixed(2) + '</strong> (spike excess + litres over tank capacity + duplicate fills). UNKNOWN transactions are excluded from the total and listed for staff review: ' + (d.review_list.length ? d.review_list.join(', ') : 'none') + '.</p>'\n  + '<table border=\"1\" cellpadding=\"6\"><tr><th>Rank</th><th>Vehicle (receipt)</th><th>Distance</th><th>Litres</th><th>L/100km</th><th>Baseline</th><th>Status</th><th>At stake / manager brief</th></tr>' + rows + '</table>'\n  + '<p><small>Deterministic maths decides: consumption = litres / odometer distance x 100; more than 25% above the vehicle baseline = CONSUMPTION_SPIKE; more litres than the tank holds = IMPOSSIBLE_FILL; the same receipt ID twice = DUPLICATE (second occurrence); missing or backwards odometer = UNKNOWN, never guessed, excluded from totals. A flag means \"check the receipt\", never an accusation - fill levels, shared vehicles, container fills and odometer keying errors are common innocent causes. AI only writes the manager brief for flagged transactions; it never changes a number. No card is blocked, no driver is messaged and no money moves automatically - staff review first.</small></p>'\n  + '</body></html>';\nreturn [{json: Object.assign({}, d, {report_html: html})}];\n"
+   }
+  },
+  {
+   "id": "bc6fbdd2-aee7-4ee8-a39a-9aade3ba079f",
+   "name": "Respond — Fuel Report",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    2680,
+    560
+   ],
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "application/json; charset=utf-8"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "de9a4af4-c0f2-49d3-ab6e-80d55dee4169",
+   "name": "Log Run Summary",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2920,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nreturn [{json: {\n  logged: true,\n  week_ending: d.week_ending,\n  source: d.source,\n  counts: d.counts,\n  total_litres_at_stake: d.total_litres_at_stake,\n  total_value_at_stake: d.total_value_at_stake,\n  review_list: d.review_list,\n  summary: 'Fuel check week ending ' + d.week_ending + ': ' + d.counts.ok + ' OK, ' + d.counts.consumption_spike + ' CONSUMPTION_SPIKE, ' + d.counts.impossible_fill + ' IMPOSSIBLE_FILL, ' + d.counts.duplicate + ' DUPLICATE, ' + d.counts.unknown + ' UNKNOWN. At stake ' + d.total_litres_at_stake + ' L / $' + d.total_value_at_stake.toFixed(2) + '.'\n}}];\n"
+   }
+  },
+  {
+   "id": "9a9ab8fa-a94e-4b38-942b-9c8817b3006a",
+   "name": "Groq Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+   "typeVersion": 1,
+   "position": [
+    1480,
+    60
+   ],
+   "parameters": {
+    "model": "openai/gpt-oss-120b",
+    "options": {
+     "temperature": 0.3,
+     "maxTokensToSample": 8000
+    }
+   },
+   "credentials": {
+    "groqApi": {
+     "id": "7JX1ltl0qs1xrSEY",
+     "name": "Groq account"
+    }
+   }
+  }
+ ],
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1"
+ }
+}
